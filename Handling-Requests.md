@@ -62,4 +62,4 @@ Reads the password in from `config.ini` and if it matches the supplied password 
 Does the same thing as `remove`, but loads and checks the password first.
 
 ##Moving On
-Check out the [[Queue|The-Queue]]
+Check out the [[Queue|The-Queue]] for more information on how items are stored within music-get.
