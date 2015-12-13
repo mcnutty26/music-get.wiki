@@ -1,0 +1,1 @@
+After the web server has been set up, the remainder of `MusicGet.java` is used to repeatedly retrieve the next item in the queue and play it using the MPlayer media player.
