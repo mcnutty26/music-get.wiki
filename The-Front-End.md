@@ -53,6 +53,25 @@ function remove_item(arg) {
 ```
 
 ##admin.php
+Unfortunately, sometimes people are jerks. If a video gets played that really shouldn't be, this page allows an admin to stop the currently playing item:
+
+```html
+<input type="submit" class="btn btn-danger btn-lg btn-block" onclick="remove_current()" value="Kill current item">
+```
+
+```javascript
+function remove_current() {
+    $.ajax({url: 'http://<?=$server_ip?>:8080/admin/kill',
+        method: 'POST',
+        data: {'pw' : '<?=$pw?>'}})
+        location.replace('http://<?=$server_ip?>/admin.php');
+    }
+```
+
+Where `$pw` is the password used to log in to the admin page. It should be the only text in `/bin/config.ini`, and gets read in at the start of the page. However, prevention is better than cure, so admins can also remove items in the queue before they are played. The code used to display the queue is the same as on `index.php`, but queries the `/admin/remove` endpoint instead (this also takes a password). The cross icon is displayed next to every video in the queue, instead of the reduced selection that regular users get.
+
+##about.html
+This page just contains some information about music-get (like a link to the source code).
 
 ##Moving On
 Check out [[Handling Requests|Handling-Requests]] for more information on how music-get deals with requests sent from the front end.
