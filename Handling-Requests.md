@@ -57,8 +57,8 @@ The `url` endpoint spawns a new instance of the `YoutubeDownload` class and sets
 
 ```java
 ProcessBuilder pb = new ProcessBuilder(
-            Paths.get("").toAbsolutePath().toString() + "/youtube-dl", "--get-filename"
-            , "-o%(title)s", "--restrict-filenames", "--no-playlist", URL);
+    Paths.get("").toAbsolutePath().toString() + "/youtube-dl", "--get-filename"
+    , "-o%(title)s", "--restrict-filenames", "--no-playlist", URL);
 ```
 
  and once to download it to disk. Note how on the second invocation the `--get-filename` flag is omitted and the output file name changes from the video name and extension to the GUID we generated. This then gets stored in the queue proper and the temporary item is removed.
