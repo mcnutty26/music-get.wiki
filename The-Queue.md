@@ -20,4 +20,14 @@ When an item starts playing, it is removed from `bucket_queue` and placed into t
 This ArrayList keeps track of the YouTube videos which are currently being downloaded. This allows the music-get front end to notify users of videos they queued which are still processing. Items are removed from this list when the download completes (or fails).
 
 ##Functions
-###Next Item
+###next_item
+This function is used to determine which item in the queue should be played next. The approach adopted by music-get to item scheduling is that of a round robin approach. Each user will have an item played before any user gets a second item played, and so on. Firstly, any items in `bucket_queue` which share an IP address with an item in `bucket_played` are discarded, then the first queued item that remains is returned. If this method is called when there are no remaining queue items which do not share an IP with an item already played, the `bucket_played` ArrayList is emptied and `next_item` will call itself and return the first item in the queue.
+
+###set_played
+This method moves a `QueueItem` from the `bucket_queue` list to the `bucket_played` list. It is called when an item is about to be played.
+
+###delete_item
+This function removes an item from `bucket_queue`. It is called by the remove endpoint.
+
+##Moving On
+Take a look at [[Playing Items|Playing-Items]] for an explanation of how music-get actually plays items in the queue.
