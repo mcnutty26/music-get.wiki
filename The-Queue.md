@@ -30,4 +30,4 @@ This method moves a `QueueItem` from the `bucket_queue` list to the `bucket_play
 This function removes an item from `bucket_queue`. It is called by the remove endpoint.
 
 ##Moving On
-Take a look at [[Playing Items|Playing-Items]] for an explanation of how music-get actually plays items in the queue.
+Take a look at [[Playing Files|Playing-Files]] for an explanation of how music-get actually plays items in the queue.
