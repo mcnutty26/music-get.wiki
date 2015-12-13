@@ -23,7 +23,7 @@ switch(target) {
         break;
 ```
 
-These are called when a request is received for [your_ip_address]:8080/[target], and all interact with the queue in some way. The `list`, `last`, and `downloading` endpoints all make use of a helper function called `json_array_list` to transform an element of the queue (which is an ArrayList) into JSON so it can be returned to the user. There's also the mysterious `MultipartConfigElement`. Don't worry about that, it just allows us to handle `multipart/form-data` submissions from forms, which is required for file uploads. Finally, the `redirect` function is used to send the requester back to the front end. This is done after they query an endpoint for which they will need redirecting. This happens if they make the request directly as opposed to via AJAX.
+These are called when a request is received for [your_ip_address]:8080/[target], and all interact with the queue in some way. The back end is 'bound' to port 8080, which means that it is the only thing that can receive requests sent to that port. The `list`, `last`, and `downloading` endpoints all make use of a helper function called `json_array_list` to transform an element of the queue (which is an ArrayList) into JSON so it can be returned to the user. There's also the mysterious `MultipartConfigElement`. Don't worry about that, it just allows us to handle `multipart/form-data` submissions from forms, which is required for file uploads. Finally, the `redirect` function is used to send the requester back to the front end. This is done after they query an endpoint for which they will need redirecting. This happens if they make the request directly as opposed to via AJAX.
 
 ##Endpoints
 ###List, Last, Downloading, and Current
