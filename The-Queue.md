@@ -3,11 +3,13 @@ The queue in music-get is an instance of the `ProcessQueue` class which is used 
 ##The QueueItem
 The `QueueItem` class is used to keep track of items in various parts of the music server. In `QueueItem.java` we can see the three fields that every `QueueItem` has:
 
-    public String disk_name;
-    public String real_name;
-    public String ip;
+```java
+public String disk_name;
+public String real_name;
+public String ip;
+```
 
-The `real_name` field is the name of the file as the user provided it (or the name given by `youtube-dl` if it is a youtube video). The `disk_name` field holds the GUID used as a filename for the item on disk. The `ip` field stores the IP address of the user who queued the item so that buckets can be calculated and users can dequeue their own items. These are set when the item is created, unless an empty item is created in which case the above fields will all be set to null. This is only relevant when `ProcessQueue` is asked to return the next item in the queue but the queue is empty. `QueueItem` overrides the default `equals` function, and so can be safely compared with `.equals()`.
+The `real_name` field is the name of the file as the user provided it (or the name given by `youtube-dl` if it is a YouTube video). The `disk_name` field holds the GUID used as a file name for the item on disk. The `ip` field stores the IP address of the user who queued the item so that buckets can be calculated and users can dequeue their own items. These are set when the item is created, unless an empty item is created in which case the above fields will all be set to null. This is only relevant when `ProcessQueue` is asked to return the next item in the queue but the queue is empty. `QueueItem` overrides the default `equals` function, and so can be safely compared with `.equals()`.
 
 ##ProcessQueue fields
 ###bucket_queue
