@@ -6,19 +6,22 @@ So, the front end has sent us a request. Where does it actually go? The back end
     server.setHandler(new ProcessServer(process_queue, directory));
     
 and then
-
-    server.start();
-    server.join();
+```java
+server.start();
+server.join();
+```
 
 Jetty is run in a separate thread to the rest of the program to allow it to handle requests without interfering with other functionality (and vice versa). You'll notice that we pass in a new instance of `ProcessServer` when we set the handler for the server - this tells Jetty to route any requests it receives there. In `ProcessServer.java` you can see a number of endpoints defined in the `handle` function for different things users might want to do:
 
-    switch(target) {
-        case "/list":
-            list(out);
-            break;
-        case "/last":
-            last(out);
-            break;
+```java
+switch(target) {
+    case "/list":
+        list(out);
+        break;
+    case "/last":
+        last(out);
+        break;
+```
 
 These are called when a request is received for [your_ip_address]:8080/[target], and all interact with the queue in some way. The `list`, `last`, and `downloading` endpoints all make use of a helper function called `json_array_list` to transform an element of the queue (which is an ArrayList) into JSON so it can be returned to the user. There's also the mysterious `MultipartConfigElement`. Don't worry about that, it just allows us to handle `multipart/form-data` submissions from forms, which is required for file uploads. Finally, the `redirect` function is used to send the requester back to the front end. This is done after they query an endpoint for which they will need redirecting. This happens if they make the request directly as opposed to via AJAX.
 
@@ -29,26 +32,34 @@ The `list`, `last`, and `downloading` endpoints are fairly trivial, and each acc
 ###Add
 The `add` endpoint is more interesting though. First we create a unique GUID to identify the file when we store it on disk:
 
-    String guid = UUID.randomUUID().toString();
+```java
+String guid = UUID.randomUUID().toString();
+```
 
 Then we save the file part of the POST data to disk:
 
-    uploaded_file = request.getPart("file");;
-    uploaded_file.write(directory + guid);
+```java
+uploaded_file = request.getPart("file");;
+uploaded_file.write(directory + guid);
+```
 
 Where `directory` is the directory for submitted files to be stored in (set in `MusicGet.java`). Then a new queue item is created to represent the uploaded file:
 
-    QueueItem new_item = new QueueItem(guid, extractFileName(uploaded_file), request.getRemoteAddr());
-    process_queue.new_item(new_item);
+```java
+QueueItem new_item = new QueueItem(guid, extractFileName(uploaded_file), request.getRemoteAddr());
+process_queue.new_item(new_item);
+```
 
 There is a small amount of additional processing to make sure that the user didn't submit an empty file. We also make use of the `extractFileName` function which get the name of the file the user submitted from the POST data.
 
 ###Url
 The `url` endpoint spawns a new instance of the `YoutubeDownload` class and sets it running in a separate thread to download the video at the supplied URL. In `YoutubeDownload.java` you can see how we add a temporary item to the `bucket_youtube` ArrayList in the queue, so we can keep the user informed about which videos of theirs are still processing. We then call `youtube-dl` twice - once to get the name of the video:
 
-    ProcessBuilder pb = new ProcessBuilder(
-                Paths.get("").toAbsolutePath().toString() + "/youtube-dl", "--get-filename"
-                , "-o%(title)s", "--restrict-filenames", "--no-playlist", URL);
+```java
+ProcessBuilder pb = new ProcessBuilder(
+            Paths.get("").toAbsolutePath().toString() + "/youtube-dl", "--get-filename"
+            , "-o%(title)s", "--restrict-filenames", "--no-playlist", URL);
+```
 
  and once to download it to disk. Note how on the second invocation the `--get-filename` flag is omitted and the output file name changes from the video name and extension to the GUID we generated. This then gets stored in the queue proper and the temporary item is removed.
 
