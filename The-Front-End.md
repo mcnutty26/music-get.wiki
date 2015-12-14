@@ -35,7 +35,7 @@ We use `localhost` here because the page is making the request, as opposed to ab
 * Leave a space after the bucket so users can tell them apart
 * Repeat this process until there are no more items left to print
 
-Additionally, we display a cross icon next to items which the requesting user queued up (again, filtered by IP address):
+This process is slightly different on the first run through because we also need to take into account which users have already had something played in the current bucket. This is done by querying the `/last` endpoint. Additionally, we display a cross icon next to items which the requesting user queued up (again, filtered by IP address):
 
 ```php
   echo "<td>" . ($client_ip == $item[1] ? "<a class=\"fui-cross ajax-button\" onclick=\"remove_item('$guid')\"></a>" : "") . "</td>";
