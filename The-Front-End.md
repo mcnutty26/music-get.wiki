@@ -13,7 +13,7 @@ as well as YouTube videos:
 <form action="http://<?=$server_ip?>:8080/url" method="post" enctype="multipart/form-data">
 ```
 
-Notice how these forms send the user to different URLs on port 8080? The main part of music-get, the back end is listening on that port. Each type of request a user could make has its own endpoint like `/add` or `/url`.
+Notice how these forms send the user to different URLs on port 8080? The main part of music-get, the back end is listening on that port. Each type of request a user could make has its own endpoint like `/add` or `/url`. The full list of endpoints is available in the project readme file.
 
 The next thing happening in `index.php` is the listing of any videos that the user queued which are currently downloading. These are filtered by IP address, so users only see the items which they queued themselves:
 
@@ -27,7 +27,40 @@ The next thing happening in `index.php` is the listing of any videos that the us
     }
 ```
 
-We use `localhost` here because the page is making the request, as opposed to above where the user is making the request. The next code block loads in the items currently queued and displays them in the order they will be played (see the [[queue|The-Queue]] for more info). It is a bit intimidating, but we'll break it down into high level chunks to make this less painful:
+We use `localhost` here because the page is making the request server side, as opposed to above where the user is making the request. 
+
+The listing of queued and currently playing items is handled by a playing.php, and the index page just makes an AJAX request every second. When the page loads we define a callback function which gets called every 1000 miliseconds. This function gets the data we need and sets the HTML of the currently playing and queued elements accordingly.
+
+```javascript
+    function init(){
+            window.setInterval(function(){
+    	        $.ajax({url: 'http://<?=$server_name?>:8080/current',
+		    method: 'POST'})
+	        .done(function(data){
+		    document.getElementById("current").innerHTML = data;
+	        });
+	        $.ajax({url: 'http://<?=$server_name?>/playing.php',
+		    method: 'POST'})
+	        .done(function(data){
+		    document.getElementById("playing").innerHTML = data;
+	        });
+	    }, 1000);
+	}
+```
+
+The `remove` function gets called whenever a user attempts to remove one of their own items from the queue, and sends a request to the back end with the GUID of the chosen video. It will only be removed from the queue if this user was the one to queue it in the first place (determined by IP address).
+
+```javascript
+function remove_item(arg) {
+    $.ajax({url: 'http://<?=$server_ip?>:8080/remove',
+        method: 'POST',
+        data: {'guid': arg}})
+        location.replace('http://<?=$server_ip?>');
+    }
+```
+
+##playing.php
+This file loads in the items currently queued and displays them in the order they will be played (see the [[queue|The-Queue]] for more info). It is a bit intimidating, but we'll break it down into high level chunks to make this less painful:
 
 * Load in the list of items currently queued
 * Add an item to the current bucket _if_ there is not currently an item with the same IP address in the bucket
