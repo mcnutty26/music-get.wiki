@@ -27,7 +27,7 @@ These are called when a request is received for [your_ip_address]:8080/[target],
 
 ##Endpoints
 ###List, Last, Downloading, and Current
-The `list`, `last`, and `downloading` endpoints are fairly trivial, and each access a different ArrayList from the queue and return is as JSON (described above). The `current` endpoint does the same but with the name of a single item. 
+The `list`, `last`, and `downloading` endpoints are fairly trivial, and each access a different ArrayList from the queue and return it as JSON (described above). If an item has an alias associated with it, that alias is injected into the returned JSON. The `current` endpoint returns the name of a single item from the ``played`` ArrayList.
 
 ###Add
 The `add` endpoint is more interesting though. First we create a unique GUID to identify the file when we store it on disk:
@@ -65,6 +65,9 @@ ProcessBuilder pb = new ProcessBuilder(
 
 ###Remove
 This endpoint removes an item with the provided GUID, provided that the user requesting the removal is at the same IP address as the user who queued the item (i.e. that they are the same person).
+
+###Alias and Add Alias
+Alias searches the alias map for the provided IP address and returns a string indicating if there is an entry under that address. Add Aliad checks if the user has an alias (as above) and creates a new entry in the alias map for that user with the provided alias if not.
 
 ###Kill
 Reads the password in from `config.ini` and if it matches the supplied password runs `killall mplayer` to stop whatever is currently playing.
