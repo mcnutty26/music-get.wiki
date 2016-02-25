@@ -29,7 +29,11 @@ The next thing happening in `index.php` is the listing of any videos that the us
 
 We use `localhost` here because the page is making the request server side, as opposed to above where the user is making the request. 
 
-The listing of queued and currently playing items is handled by a playing.php, and the index page just makes an AJAX request every second. When the page loads we define a callback function which gets called every 1000 miliseconds. This function gets the data we need and sets the HTML of the currently playing and queued elements accordingly.
+The listing of queued and currently playing items is handled by a playing.php, and the index page just makes AJAX requests to keep the information up to date. When the page loads we define a callback function which gets called every 1000 miliseconds. This function gets the data we need and sets the HTML of the currently playing and queued elements accordingly.
+
+```html
+<body onload="init()">
+```
 
 ```javascript
     function init(){
@@ -48,7 +52,14 @@ The listing of queued and currently playing items is handled by a playing.php, a
 	}
 ```
 
-The `remove` function gets called whenever a user attempts to remove one of their own items from the queue, and sends a request to the back end with the GUID of the chosen video. It will only be removed from the queue if this user was the one to queue it in the first place (determined by IP address).
+Next we query the server to find out if the user has set themselves an alias:
+```php
+<?php if (file_get_contents("http://localhost:8080/alias?ip=" . rawurlencode($client_ip)) == "canalias") {?>
+```
+
+If they haven't, then we show them a form which allows them to set an alias.
+
+Finally, the javascript `remove` function gets called whenever a user attempts to remove one of their own items from the queue, and sends a request to the back end with the GUID of the chosen video. It will only be removed from the queue if this user was the one to queue it in the first place (determined by IP address).
 
 ```javascript
 function remove_item(arg) {
@@ -64,7 +75,7 @@ This file loads in the items currently queued and displays them in the order the
 
 * Load in the list of items currently queued
 * Add an item to the current bucket _if_ there is not currently an item with the same IP address in the bucket
-* When we cannot add any more items to the current bucket, print it out
+* When we cannot add any more items to the current bucket, print it out (if the item has an alias associated with it, print that instead of the IP address)
 * Leave a space after the bucket so users can tell them apart
 * Repeat this process until there are no more items left to print
 
@@ -72,17 +83,6 @@ This process is slightly different on the first run through because we also need
 
 ```php
   echo "<td>" . ($client_ip == $item[1] ? "<a class=\"fui-cross ajax-button\" onclick=\"remove_item('$guid')\"></a>" : "") . "</td>";
-```
-
-The js `remove` function which gets called sends a request to the back end with the GUID of the chosen video. It will only be removed from the queue if this user was the one to queue it in the first place.
-
-```javascript
-function remove_item(arg) {
-    $.ajax({url: 'http://<?=$server_ip?>:8080/remove',
-        method: 'POST',
-        data: {'guid': arg}})
-        location.replace('http://<?=$server_ip?>');
-    }
 ```
 
 ##admin.php
